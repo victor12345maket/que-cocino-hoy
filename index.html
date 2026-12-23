@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¿Qué cocino hoy? — Calculadora de recetas</title>
+  <style>
+    :root {
+      --bg: #fdfaf6;
+      --surface: #ffffff;
+      --surface-alt: #f4efe6;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --success: #16a34a;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e0d5;
+    }
+
+    body.dark-mode {
+      --bg: #121110;
+      --surface: #1c1917;
+      --surface-alt: #292524;
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --success: #22c55e;
+      --text: #fafaf9;
+      --muted: #a8a29e;
+      --border: #44403c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Panel de Ingredientes por Secciones */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .checkbox-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .filters-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, .search-input {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    /* Secciones de Ingredientes */
+    .ing-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .ing-group {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .ing-group h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .ingredients-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ing-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 16px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .ing-btn.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Pestañas de Categoría */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Secciones de Resultados */
+    .results-section {
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .recipes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .recipe-card.exact {
+      border-left: 4px solid var(--success);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cat-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .badge.near {
+      background: rgba(249, 115, 22, 0.15);
+      color: var(--primary);
+    }
+
+    .recipe-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .recipe-status {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--primary);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-weight: 600;
+    }
+
+    /* Modal Detalle */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-section {
+      margin-bottom: 16px;
+    }
+
+    .modal-section h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .modal-section ul, .modal-section ol {
+      padding-left: 20px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .timer-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .timer-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .timer-clock {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 10px;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <div class="container">
+    <header>
+      <div>
+        <h1>🍳 ¿Qué cocino hoy?</h1>
+        <p>Calculadora interactiva de recetas según los ingredientes disponibles en casa</p>
+      </div>
+      <div class="header-actions">
+        <button class="secondary" onclick="limpiarSeleccion()">Limpiar selección</button>
+        <button class="secondary" id="themeBtn" onclick="toggleTema()">☀️ Modo claro</button>
+      </div>
+    </header>
+
+    <!-- Panel de Ingredientes Agrupados por Secciones -->
+    <section class="controls-card">
+      <div class="options-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="despensaCheck" checked onchange="renderizarRecetas()">
+          <span>Despensa básica incluida (sal, aceite, agua, ajo)</span>
+        </label>
+
+        <div class="filters-right">
+          <input type="text" class="search-input" id="buscarInput" placeholder="Buscar receta..." oninput="renderizarRecetas()">
+          <select id="tiempoSelect" onchange="renderizarRecetas()">
+            <option value="999">Todos los tiempos</option>
+            <option value="15">Hasta 15 min</option>
+            <option value="30">Hasta 30 min</option>
+            <option value="45">Hasta 45 min</option>
+            <option value="60">Hasta 60 min</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="ing-sections" id="ingSections"></div>
+    </section>
+
+    <!-- Secciones por tipo de comida -->
+    <nav class="category-tabs" id="categoryTabs">
+      <button class="tab-btn active" onclick="cambiarCategoria('Todas', this)">Todas</button>
+      <button class="tab-btn" onclick="cambiarCategoria('Desayuno', this)">Desayunos</button>
+      <button class="tab-btn" onclick="cambiarCategoria('Almuerzo', this)">Almuerzos</button>
+      <button class="tab-btn" onclick="cambiarCategoria('Cena / Rápido', this)">Cena / Rápido</button>
+      <button class="tab-btn" onclick="cambiarCategoria('Postre', this)">Postres</button>
+    </nav>
+
+    <!-- Sección 1: Recetas listas al 100% -->
+    <section class="results-section">
+      <h2 class="section-title">Recetas disponibles ahora</h2>
+      <div class="recipes-grid" id="gridExactas"></div>
+    </section>
+
+    <!-- Sección 2: Recetas cercanas -->
+    <section class="results-section">
+      <h2 class="section-title">Recetas cercanas (te faltan pocos ingredientes)</h2>
+      <div class="recipes-grid" id="gridCercanas"></div>
+    </section>
+  </div>
+
+  <!-- Modal Detalle -->
+  <div class="modal-overlay" id="recipeModal" onclick="cerrarSiFondo(event)">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h2 id="modalTitle">Receta</h2>
+        <button class="secondary" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h3>Ingredientes</h3>
+        <ul id="modalIngredients"></ul>
+      </div>
+
+      <div class="timer-panel">
+        <div class="timer-label">TEMPORIZADOR DE COCCIÓN</div>
+        <div class="timer-clock" id="timerDisplay">00:00</div>
+        <div class="timer-controls">
+          <button onclick="iniciarTimer()">Iniciar</button>
+          <button class="secondary" onclick="pausarTimer()">Pausar</button>
+          <button class="secondary" onclick="reiniciarTimer()">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>Pasos de preparación</h3>
+        <ol id="modalSteps"></ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const despensaBasica = ["sal", "aceite", "agua", "ajo"];
+
+    // Más de 45 ingredientes distribuidos por secciones
+    const gruposIngredientes = [
+      {
+        titulo: "Harinas, Granos y Pan",
+        items: [
+          "harina de maíz", "harina de trigo", "arroz", "pasta", "pan",
+          "pan rallado", "caraotas", "lentejas", "avena", "maíz dulce", "tortillas"
+        ]
+      },
+      {
+        titulo: "Proteínas y Lácteos",
+        items: [
+          "huevo", "queso", "queso crema", "pollo", "carne molida",
+          "bistec", "jamón", "salchichas", "atún en lata", "sardinas",
+          "tocineta", "leche", "mantequilla", "yogurt"
+        ]
+      },
+      {
+        titulo: "Vegetales y Aliños",
+        items: [
+          "tomate", "cebolla", "papa", "zanahoria", "pimentón",
+          "cilantro", "cebollín", "aguacate", "lechuga", "repollo",
+          "calabacín", "yuca", "auyama"
+        ]
+      },
+      {
+        titulo: "Frutas, Dulce y Condimentos",
+        items: [
+          "plátano", "cambur", "limón", "azúcar", "papelón",
+          "cacao", "canela", "vainilla", "mayonesa", "salsa de tomate",
+          "mostaza", "orégano", "pimienta"
+        ]
+      }
+    ];
+
+    // Más de 30 recetas variadas
+    const recetas = [
+      {
+        id: 1,
+        nombre: "Arepa con Queso y Mantequilla",
+        categoria: "Desayuno",
+        tiempo: 15,
+        ingredientes: ["harina de maíz", "queso", "mantequilla", "agua", "sal"],
+        pasos: ["Mezcla el agua tibia con sal.", "Agrega la harina de maíz poco a poco y amasa hasta que quede suave.", "Forma las arepas y cocínalas 7 minutos por cada lado.", "Ábrelas calientes, unta mantequilla y rellena con queso."]
+      },
+      {
+        id: 2,
+        nombre: "Perico Venezolano con Arepa",
+        categoria: "Desayuno",
+        tiempo: 15,
+        ingredientes: ["huevo", "tomate", "cebolla", "harina de maíz", "aceite", "sal", "agua"],
+        pasos: ["Prepara las arepas en budare o sartén.", "Pica tomate y cebolla en cuadros pequeños y sofríelos en aceite.", "Agrega los huevos batidos con sal y revuelve hasta que cuajen."]
+      },
+      {
+        id: 3,
+        nombre: "Arepa Reina Pepiada",
+        categoria: "Desayuno",
+        tiempo: 25,
+        ingredientes: ["harina de maíz", "pollo", "aguacate", "mayonesa", "cebolla", "cilantro", "agua", "sal"],
+        pasos: ["Cocina y desmecha el pollo.", "Tritura el aguacate y mézclalo con mayonesa, cebolla rallada, cilantro, sal y el pollo.", "Rellena las arepas recién hechas con esta mezcla."]
+      },
+      {
+        id: 4,
+        nombre: "Arepa Dominó",
+        categoria: "Desayuno",
+        tiempo: 15,
+        ingredientes: ["harina de maíz", "caraotas", "queso", "agua", "sal"],
+        pasos: ["Asa las arepas de harina de maíz hasta que doren.", "Ábrelas y rellena con caraotas negras espesas y queso blanco rallado."]
+      },
+      {
+        id: 5,
+        nombre: "Cachapas de Harina y Maíz",
+        categoria: "Desayuno",
+        tiempo: 20,
+        ingredientes: ["maíz dulce", "harina de maíz", "leche", "azúcar", "queso", "mantequilla", "sal"],
+        pasos: ["Licúa el maíz dulce con leche, azúcar, sal y un toque de harina de maíz.", "Vierte porciones en un sartén engrasado y dora por ambos lados.", "Sirve con mantequilla y queso de mano o rallado."]
+      },
+      {
+        id: 6,
+        nombre: "Panquecas de Avena y Cambur",
+        categoria: "Desayuno",
+        tiempo: 15,
+        ingredientes: ["avena", "cambur", "huevo", "leche", "canela", "mantequilla"],
+        pasos: ["Tritura el cambur maduro con un tenedor.", "Mezcla con huevo, avena, un chorrito de leche y canela.", "Dora en un sartén con mantequilla 2 minutos por cada lado."]
+      },
+      {
+        id: 7,
+        nombre: "Huevos Revueltos con Jamón y Queso",
+        categoria: "Desayuno",
+        tiempo: 10,
+        ingredientes: ["huevo", "jamón", "queso", "mantequilla", "sal"],
+        pasos: ["Corta el jamón en cuadritos y dóralo en mantequilla.", "Agrega los huevos batidos con sal y revuelve.", "Añade el queso al final para que se derrita."]
+      },
+      {
+        id: 8,
+        nombre: "Empanadas de Queso",
+        categoria: "Desayuno",
+        tiempo: 25,
+        ingredientes: ["harina de maíz", "queso", "azúcar", "aceite", "agua", "sal"],
+        pasos: ["Amasa la harina de maíz con agua, sal y una pizca de azúcar.", "Extiende círculos finos sobre un plástico, pon queso en el centro, dobla y sella con una taza.", "Fríe en aceite bien caliente hasta dorar."]
+      },
+      {
+        id: 9,
+        nombre: "Pasta con Ajo, Mantequilla y Queso",
+        categoria: "Almuerzo",
+        tiempo: 15,
+        ingredientes: ["pasta", "queso", "mantequilla", "ajo", "agua", "sal"],
+        pasos: ["Hierve la pasta en agua con sal durante 9 minutos.", "Derrite mantequilla con ajo picado por 1 minuto.", "Mezcla la pasta escurrida y cubre con queso rallado."]
+      },
+      {
+        id: 10,
+        nombre: "Pasta a la Boloñesa Casera",
+        categoria: "Almuerzo",
+        tiempo: 30,
+        ingredientes: ["pasta", "carne molida", "tomate", "cebolla", "ajo", "orégano", "aceite", "agua", "sal"],
+        pasos: ["Sofríe cebolla, ajo y tomate licuado o picado con orégano.", "Agrega la carne molida y cocina 15 minutos hasta que espese la salsa.", "Sirve sobre la pasta cocida."]
+      },
+      {
+        id: 11,
+        nombre: "Pasta con Atún y Salsa de Tomate",
+        categoria: "Almuerzo",
+        tiempo: 15,
+        ingredientes: ["pasta", "atún en lata", "salsa de tomate", "cebolla", "ajo", "aceite", "agua", "sal"],
+        pasos: ["Hierve la pasta en agua con sal.", "Sofríe cebolla y ajo, añade el atún escurrido y la salsa de tomate.", "Mezcla todo caliente y sirve."]
+      },
+      {
+        id: 12,
+        nombre: "Arroz con Pollo Guisado",
+        categoria: "Almuerzo",
+        tiempo: 30,
+        ingredientes: ["arroz", "pollo", "cebolla", "tomate", "pimentón", "ajo", "aceite", "agua", "sal"],
+        pasos: ["Sofríe el pollo en trozos con cebolla, tomate, pimentón y ajo.", "Agrega el arroz y remueve 1 minuto.", "Añade el doble de agua con sal, tapa y cocina a fuego bajo 18 minutos."]
+      },
+      {
+        id: 13,
+        nombre: "Arroz Chino Casero",
+        categoria: "Almuerzo",
+        tiempo: 25,
+        ingredientes: ["arroz", "huevo", "jamón", "cebollín", "zanahoria", "aceite", "sal"],
+        pasos: ["Haz una tortilla fina con el huevo y pícala en tiras.", "Saltea en aceite el jamón picado, zanahoria rallada y cebollín.", "Agrega arroz blanco ya cocido y las tiras de huevo, salteando a fuego alto."]
+      },
+      {
+        id: 14,
+        nombre: "Carne Molida con Papa y Arroz",
+        categoria: "Almuerzo",
+        tiempo: 35,
+        ingredientes: ["carne molida", "papa", "arroz", "cebolla", "tomate", "ajo", "aceite", "agua", "sal"],
+        pasos: ["Sofríe cebolla, tomate y ajo.", "Dora la carne molida con sal.", "Agrega papas en cubos con un poco de agua y cocina tapado 15 minutos. Sirve con arroz."]
+      },
+      {
+        id: 15,
+        nombre: "Bistec Encebollado con Arroz",
+        categoria: "Almuerzo",
+        tiempo: 25,
+        ingredientes: ["bistec", "cebolla", "ajo", "pimienta", "arroz", "aceite", "agua", "sal"],
+        pasos: ["Sazona el bistec con ajo, sal y pimienta.", "Dóralo en un sartén caliente por ambos lados y retíralo.", "En el mismo sartén sofríe bastantes ruedas de cebolla hasta que caramelicen y ponlas encima."]
+      },
+      {
+        id: 16,
+        nombre: "Pabellón Criollo",
+        categoria: "Almuerzo",
+        tiempo: 45,
+        ingredientes: ["arroz", "caraotas", "plátano", "queso", "aceite", "ajo", "agua", "sal"],
+        pasos: ["Prepara arroz blanco suelto.", "Aliña las caraotas negras con ajo sofrito.", "Fríe tajadas de plátano maduro y sirve con queso rallado."]
+      },
+      {
+        id: 17,
+        nombre: "Lentejas Guisadas con Papa y Zanahoria",
+        categoria: "Almuerzo",
+        tiempo: 40,
+        ingredientes: ["lentejas", "papa", "zanahoria", "cebolla", "ajo", "cilantro", "aceite", "agua", "sal"],
+        pasos: ["Hierve las lentejas en agua hasta que ablanden.", "Sofríe cebolla, ajo, papa y zanahoria en cuadritos y agrégalos a la olla.", "Cocina 15 minutos más y termina con cilantro picado."]
+      },
+      {
+        id: 18,
+        nombre: "Pollo a la Plancha con Ensalada Fresca",
+        categoria: "Almuerzo",
+        tiempo: 20,
+        ingredientes: ["pollo", "lechuga", "tomate", "cebolla", "limón", "ajo", "aceite", "sal"],
+        pasos: ["Adoba la pechuga de pollo con ajo, limón y sal, y cocínala a la plancha.", "Mezcla lechuga, tomate y cebolla en ruedas y aliña con limón, sal y aceite."]
+      },
+      {
+        id: 19,
+        nombre: "Crema de Auyama Cremosa",
+        categoria: "Almuerzo",
+        tiempo: 30,
+        ingredientes: ["auyama", "papa", "cebolla", "ajo", "leche", "queso", "agua", "sal"],
+        pasos: ["Hierve trozos de auyama, papa, cebolla y ajo en agua con sal hasta que estén blandos.", "Licúa todo con un chorrito de leche hasta lograr una crema suave.", "Sirve caliente con queso rallado encima."]
+      },
+      {
+        id: 20,
+        nombre: "Milanesa de Pollo Crujiente",
+        categoria: "Almuerzo",
+        tiempo: 25,
+        ingredientes: ["pollo", "huevo", "pan rallado", "ajo", "limón", "aceite", "sal"],
+        pasos: ["Sazona filetes de pollo con ajo, limón y sal.", "Pásalos por huevo batido y luego por pan rallado presionando bien.", "Fríe en aceite caliente hasta que estén dorados."]
+      },
+      {
+        id: 21,
+        nombre: "Yuca Sancochada con Mojito de Ajo",
+        categoria: "Almuerzo",
+        tiempo: 30,
+        ingredientes: ["yuca", "ajo", "cilantro", "aceite", "agua", "sal"],
+        pasos: ["Pela y corta la yuca en trozos y hiérvela en agua con sal hasta que ablande.", "Prepara un mojo calentando aceite con bastante ajo machacado y cilantro picado, y báñala."]
+      },
+      {
+        id: 22,
+        nombre: "Sándwich Tostado de Jamón y Queso",
+        categoria: "Cena / Rápido",
+        tiempo: 10,
+        ingredientes: ["pan", "jamón", "queso", "mantequilla"],
+        pasos: ["Arma el sándwich con jamón y queso.", "Unta mantequilla por fuera del pan y tuéstalo en sartén 2 minutos por lado."]
+      },
+      {
+        id: 23,
+        nombre: "Perros Calientes Caseros",
+        categoria: "Cena / Rápido",
+        tiempo: 15,
+        ingredientes: ["pan", "salchichas", "repollo", "cebolla", "mayonesa", "salsa de tomate", "mostaza", "queso"],
+        pasos: ["Hierve o asa las salchichas.", "Pica repollo y cebolla bien finitos.", "Arma en el pan con todas las salsas y queso rallado encima."]
+      },
+      {
+        id: 24,
+        nombre: "Tostadas de Atún y Aguacate",
+        categoria: "Cena / Rápido",
+        tiempo: 10,
+        ingredientes: ["pan", "atún en lata", "aguacate", "mayonesa", "limón", "sal"],
+        pasos: ["Tuesta las rebanadas de pan.", "Mezcla el atún escurrido con aguacate triturado, mayonesa, gotas de limón y sal.", "Unta sobre el pan tostado."]
+      },
+      {
+        id: 25,
+        nombre: "Tortilla Española de Papa y Cebolla",
+        categoria: "Cena / Rápido",
+        tiempo: 25,
+        ingredientes: ["huevo", "papa", "cebolla", "aceite", "sal"],
+        pasos: ["Corta las papas y la cebolla en láminas finas y cocínalas en aceite a fuego medio hasta ablandar.", "Escurre el aceite y mézclalas con huevos batidos y sal.", "Cuaja la tortilla en el sartén dando la vuelta con un plato."]
+      },
+      {
+        id: 26,
+        nombre: "Fajitas / Tacos de Pollo Rápidos",
+        categoria: "Cena / Rápido",
+        tiempo: 20,
+        ingredientes: ["tortillas", "pollo", "pimentón", "cebolla", "queso", "aceite", "sal"],
+        pasos: ["Saltea tiras de pollo con pimentón y cebolla en juliana.", "Calienta las tortillas, rellena con el salteado y agrega queso rallado."]
+      },
+      {
+        id: 27,
+        nombre: "Papas Fritas con Queso y Tocineta",
+        categoria: "Cena / Rápido",
+        tiempo: 20,
+        ingredientes: ["papa", "queso", "tocineta", "aceite", "sal"],
+        pasos: ["Corta las papas en bastones y fríelas en aceite caliente.", "Dora trocitos de tocineta en otro sartén.", "Sirve las papas con queso derretido y la tocineta crujiente encima."]
+      },
+      {
+        id: 28,
+        nombre: "Croquetas de Sardina Crujientes",
+        categoria: "Cena / Rápido",
+        tiempo: 20,
+        ingredientes: ["sardinas", "huevo", "pan rallado", "cebolla", "cilantro", "aceite", "sal"],
+        pasos: ["Tritura las sardinas escurridas y mézclalas con cebolla, cilantro, huevo y pan rallado.", "Forma bolitas aplastadas y fríelas en aceite hasta dorar."]
+      },
+      {
+        id: 29,
+        nombre: "Tajadas Fritas con Queso",
+        categoria: "Cena / Rápido",
+        tiempo: 10,
+        ingredientes: ["plátano", "queso", "aceite"],
+        pasos: ["Corta el plátano maduro en rebanadas.", "Fríe en aceite caliente hasta que doren y sirve con queso rallado."]
+      },
+      {
+        id: 30,
+        nombre: "Bizcocho de Chocolate en Microondas",
+        categoria: "Postre",
+        tiempo: 5,
+        ingredientes: ["harina de trigo", "azúcar", "cacao", "leche", "aceite"],
+        pasos: ["Mezcla 4 cucharadas de harina, 3 de azúcar y 2 de cacao en una taza.", "Agrega 3 cucharadas de leche y 1 de aceite y bate bien.", "Cocina en microondas por 90 segundos."]
+      },
+      {
+        id: 31,
+        nombre: "Arroz con Leche y Canela",
+        categoria: "Postre",
+        tiempo: 30,
+        ingredientes: ["arroz", "leche", "azúcar", "canela", "agua"],
+        pasos: ["Hierve el arroz en poca agua hasta que abra.", "Agrega la leche, el azúcar y la canela y cocina a fuego bajo removiendo hasta que espese."]
+      },
+      {
+        id: 32,
+        nombre: "Plátanos Calados con Papelón y Queso",
+        categoria: "Postre",
+        tiempo: 20,
+        ingredientes: ["plátano", "papelón", "mantequilla", "canela", "queso", "agua"],
+        pasos: ["Dora los plátanos maduros en mantequilla.", "Agrega papelón rallado con un chorrito de agua y canela.", "Deja cocinar hasta que se forme un almíbar espeso y sirve con queso blanco."]
+      },
+      {
+        id: 33,
+        nombre: "Tostadas Francesas Dulces",
+        categoria: "Postre",
+        tiempo: 10,
+        ingredientes: ["pan", "huevo", "leche", "azúcar", "canela", "mantequilla"],
+        pasos: ["Bate huevo con leche, azúcar y canela.", "Remoja las rebanadas de pan y dóralas en mantequilla 2 minutos por cada lado."]
+      }
+    ];
+
+    let seleccionados = new Set(["harina de maíz", "queso"]);
+    let categoriaActiva = "Todas";
+    let segundosTotales = 0;
+    let segundosRestantes = 0;
+    let intervaloTimer = null;
+
+    function toggleTema() {
+      const esOscuro = document.body.classList.toggle('dark-mode');
+      document.getElementById('themeBtn').textContent = esOscuro ? '☀️ Modo claro' : '🌙 Modo oscuro';
+    }
+
+    function limpiarSeleccion() {
+      seleccionados.clear();
+      renderizarIngredientes();
+      renderizarRecetas();
+    }
+
+    function toggleIngrediente(ing) {
+      if (seleccionados.has(ing)) {
+        seleccionados.delete(ing);
+      } else {
+        seleccionados.add(ing);
+      }
+      renderizarIngredientes();
+      renderizarRecetas();
+    }
+
+    function cambiarCategoria(cat, btn) {
+      categoriaActiva = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderizarRecetas();
+    }
+
+    function renderizarIngredientes() {
+      const cont = document.getElementById('ingSections');
+      cont.innerHTML = gruposIngredientes.map(grupo => `
+        <div class="ing-group">
+          <h3>${grupo.titulo}</h3>
+          <div class="ingredients-list">
+            ${grupo.items.map(ing => {
+              const activo = seleccionados.has(ing) ? 'selected' : '';
+              return `<button class="ing-btn ${activo}" onclick="toggleIngrediente('${ing}')">${ing}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderizarRecetas() {
+      const incluirDespensa = document.getElementById('despensaCheck').checked;
+      const tiempoMax = parseInt(document.getElementById('tiempoSelect').value, 10);
+      const busqueda = document.getElementById('buscarInput').value.toLowerCase();
+
+      const disponibles = new Set(seleccionados);
+      if (incluirDespensa) {
+        despensaBasica.forEach(item => disponibles.add(item));
+      }
+
+      const filtradas = recetas
+        .filter(r => r.tiempo <= tiempoMax)
+        .filter(r => categoriaActiva === "Todas" || r.categoria === categoriaActiva)
+        .filter(r => r.nombre.toLowerCase().includes(busqueda))
+        .map(r => {
+          const faltan = r.ingredientes.filter(i => !disponibles.has(i));
+          return { ...r, faltan };
+        });
+
+      const exactas = filtradas.filter(r => r.faltan.length === 0);
+      const cercanas = filtradas
+        .filter(r => r.faltan.length > 0)
+        .sort((a, b) => a.faltan.length - b.faltan.length);
+
+      const gridExactas = document.getElementById('gridExactas');
+      const gridCercanas = document.getElementById('gridCercanas');
+
+      gridExactas.innerHTML = exactas.length === 0
+        ? '<p style="color:var(--muted); font-size:0.9rem;">Selecciona más ingredientes arriba para completar una receta al 100%.</p>'
+        : exactas.map(r => crearTarjetaHTML(r, true)).join('');
+
+      gridCercanas.innerHTML = cercanas.length === 0
+        ? '<p style="color:var(--muted); font-size:0.9rem;">No hay más recetas cercanas en esta categoría.</p>'
+        : cercanas.map(r => crearTarjetaHTML(r, false)).join('');
+    }
+
+    function crearTarjetaHTML(r, esExacta) {
+      const badge = esExacta
+        ? `<span class="badge ok">Lista para hacer</span>`
+        : `<span class="badge near">Faltan ${r.faltan.length}</span>`;
+
+      const estado = esExacta
+        ? 'Tienes todos los ingredientes necesarios.'
+        : `Te falta: ${r.faltan.join(', ')}`;
+
+      return `
+        <article class="recipe-card ${esExacta ? 'exact' : ''}" onclick="abrirReceta(${r.id})">
+          <div>
+            <div class="card-top">
+              <span class="cat-label">${r.categoria}</span>
+              ${badge}
+            </div>
+            <h3>${r.nombre}</h3>
+            <p class="recipe-status">${estado}</p>
+          </div>
+          <div class="card-footer">
+            <span>Tiempo: ${r.tiempo} min</span>
+            <span>Ver preparación →</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function abrirReceta(id) {
+      const r = recetas.find(item => item.id === id);
+      if (!r) return;
+
+      const incluirDespensa = document.getElementById('despensaCheck').checked;
+      const disponibles = new Set(seleccionados);
+      if (incluirDespensa) despensaBasica.forEach(i => disponibles.add(i));
+
+      document.getElementById('modalTitle').textContent = r.nombre;
+      document.getElementById('modalIngredients').innerHTML = r.ingredientes.map(i => {
+        const estado = disponibles.has(i) ? '(Tienes)' : '(Falta)';
+        return `<li>${i} <strong>${estado}</strong></li>`;
+      }).join('');
+
+      document.getElementById('modalSteps').innerHTML = r.pasos.map(p => `<li>${p}</li>`).join('');
+
+      pausarTimer();
+      segundosTotales = r.tiempo * 60;
+      segundosRestantes = segundosTotales;
+      actualizarReloj();
+
+      document.getElementById('recipeModal').style.display = 'flex';
+    }
+
+    function cerrarModal() {
+      pausarTimer();
+      document.getElementById('recipeModal').style.display = 'none';
+    }
+
+    function cerrarSiFondo(e) {
+      if (e.target.id === 'recipeModal') cerrarModal();
+    }
+
+    function actualizarReloj() {
+      const mins = Math.floor(segundosRestantes / 60);
+      const segs = segundosRestantes % 60;
+      document.getElementById('timerDisplay').textContent =
+        String(mins).padStart(2, '0') + ':' + String(segs).padStart(2, '0');
+    }
+
+    function iniciarTimer() {
+      if (intervaloTimer || segundosRestantes <= 0) return;
+      intervaloTimer = setInterval(() => {
+        segundosRestantes--;
+        actualizarReloj();
+        if (segundosRestantes <= 0) {
+          pausarTimer();
+          document.getElementById('timerDisplay').textContent = '00:00';
+          if ('speechSynthesis' in window) {
+            const voz = new SpeechSynthesisUtterance('Tiempo de cocción terminado');
+            voz.lang = 'es-ES';
+            window.speechSynthesis.speak(voz);
+          }
+        }
+      }, 1000);
+    }
+
+    function pausarTimer() {
+      clearInterval(intervaloTimer);
+      intervaloTimer = null;
+    }
+
+    function reiniciarTimer() {
+      pausarTimer();
+      segundosRestantes = segundosTotales;
+      actualizarReloj();
+    }
+
+    renderizarIngredientes();
+    renderizarRecetas();
+  </script>
+</body>
+</html>
